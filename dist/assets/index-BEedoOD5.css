@@ -956,6 +956,9 @@ section[aria-label='Notifications alt+T'] {
 .w-\[1px\]{
   width: 1px;
 }
+.w-\[50px\]{
+  width: 50px;
+}
 .w-auto{
   width: auto;
 }
@@ -2262,6 +2265,9 @@ section[aria-label='Notifications alt+T'] {
 .hover\:text-blue-700:hover{
   --tw-text-opacity: 1;
   color: rgb(29 78 216 / var(--tw-text-opacity, 1));
+}
+.hover\:text-destructive:hover{
+  color: hsl(var(--destructive));
 }
 .hover\:text-destructive\/80:hover{
   color: hsl(var(--destructive) / 0.8);

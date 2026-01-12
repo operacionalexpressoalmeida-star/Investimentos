@@ -25889,6 +25889,9 @@ const InvestProvider = ({ children }) => {
 		};
 		setTransactions((prev) => [transaction, ...prev]);
 	};
+	const deleteTransaction = (id) => {
+		setTransactions((prev) => prev.filter((transaction) => transaction.id !== id));
+	};
 	const updateSettings = (newSettings) => {
 		setSettings((prev) => ({
 			...prev,
@@ -25921,6 +25924,7 @@ const InvestProvider = ({ children }) => {
 			updateAsset,
 			deleteAsset,
 			addTransaction,
+			deleteTransaction,
 			updateSettings,
 			addAlert,
 			removeAlert,
@@ -59659,80 +59663,110 @@ function TransactionForm({ onClose }) {
 	});
 }
 function Transacoes() {
-	const { transactions } = useInvest();
+	const { transactions, deleteTransaction } = useInvest();
 	const [isOpen, setIsOpen] = (0, import_react.useState)(false);
+	const [transactionToDelete, setTransactionToDelete] = (0, import_react.useState)(null);
 	const sortedTransactions = [...transactions].sort((a$2, b$1) => new Date(b$1.date).getTime() - new Date(a$2.date).getTime());
+	const handleDeleteConfirm = () => {
+		if (transactionToDelete) {
+			deleteTransaction(transactionToDelete);
+			setTransactionToDelete(null);
+		}
+	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-6",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex flex-col md:flex-row justify-between items-start md:items-center gap-4",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-				className: "text-2xl font-bold tracking-tight",
-				children: "Transações"
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "text-muted-foreground",
-				children: "Gerencie e visualize todo o histórico de movimentações."
-			})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Dialog, {
-				open: isOpen,
-				onOpenChange: setIsOpen,
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTrigger, {
-					asChild: true,
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-						className: "bg-xp-navy text-white hover:bg-xp-navy/90",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-4 w-4 mr-2" }), "Nova Transação"]
-					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, { children: "Registrar Movimentação" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogDescription, { children: "Lance compras, vendas ou proventos recebidos." })] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TransactionForm, { onClose: () => setIsOpen(false) })] })]
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, { children: "Histórico Recente" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, { children: "Todas as operações registradas manualmente." })] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, { children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, { children: "Data" }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, { children: "Tipo" }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, { children: "Ativo" }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-				className: "text-right",
-				children: "Qtd"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-				className: "text-right",
-				children: "Preço Unit."
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
-				className: "text-right",
-				children: "Valor Total"
-			})
-		] }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableBody, { children: sortedTransactions.map((t$1) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
-			className: "group hover:bg-muted/50",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, { children: new Date(t$1.date).toLocaleDateString("pt-BR") }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center gap-2",
-					children: [
-						t$1.type === "Compra" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowDownRight, { className: "h-4 w-4 text-red-500" }),
-						t$1.type === "Venda" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { className: "h-4 w-4 text-growth-green" }),
-						t$1.type === "Dividendo" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DollarSign, { className: "h-4 w-4 text-growth-green" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: cn("font-medium", t$1.type === "Compra" && "text-red-700", t$1.type === "Venda" && "text-growth-green", t$1.type === "Dividendo" && "text-growth-green"),
-							children: t$1.type
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-col md:flex-row justify-between items-start md:items-center gap-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					className: "text-2xl font-bold tracking-tight",
+					children: "Transações"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-muted-foreground",
+					children: "Gerencie e visualize todo o histórico de movimentações."
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Dialog, {
+					open: isOpen,
+					onOpenChange: setIsOpen,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTrigger, {
+						asChild: true,
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+							className: "bg-xp-navy text-white hover:bg-xp-navy/90",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-4 w-4 mr-2" }), "Nova Transação"]
 						})
-					]
-				}) }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
-					className: "font-bold text-xp-navy",
-					children: t$1.assetTicker
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogContent, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(DialogHeader, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogTitle, { children: "Registrar Movimentação" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogDescription, { children: "Lance compras, vendas ou proventos recebidos." })] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TransactionForm, { onClose: () => setIsOpen(false) })] })]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Card, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(CardHeader, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardTitle, { children: "Histórico Recente" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardDescription, { children: "Todas as operações registradas manualmente." })] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardContent, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Table, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHeader, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, { children: "Data" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, { children: "Tipo" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, { children: "Ativo" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
 					className: "text-right",
-					children: t$1.quantity ? t$1.quantity : "-"
+					children: "Qtd"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
 					className: "text-right",
-					children: t$1.unitPrice ? formatCurrency(t$1.unitPrice) : "-"
+					children: "Preço Unit."
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableCell, {
-					className: cn("text-right font-medium", t$1.type === "Compra" ? "text-red-600" : "text-growth-green"),
-					children: [t$1.type === "Compra" ? "-" : "+", formatCurrency(t$1.amount)]
-				})
-			]
-		}, t$1.id)) })] }) })] })]
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, {
+					className: "text-right",
+					children: "Valor Total"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableHead, { className: "w-[50px]" })
+			] }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableBody, { children: sortedTransactions.map((t$1) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableRow, {
+				className: "group hover:bg-muted/50",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, { children: new Date(t$1.date).toLocaleDateString("pt-BR") }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2",
+						children: [
+							t$1.type === "Compra" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowDownRight, { className: "h-4 w-4 text-red-500" }),
+							t$1.type === "Venda" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, { className: "h-4 w-4 text-growth-green" }),
+							t$1.type === "Dividendo" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DollarSign, { className: "h-4 w-4 text-growth-green" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: cn("font-medium", t$1.type === "Compra" && "text-red-700", t$1.type === "Venda" && "text-growth-green", t$1.type === "Dividendo" && "text-growth-green"),
+								children: t$1.type
+							})
+						]
+					}) }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+						className: "font-bold text-xp-navy",
+						children: t$1.assetTicker
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+						className: "text-right",
+						children: t$1.quantity ? t$1.quantity : "-"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, {
+						className: "text-right",
+						children: t$1.unitPrice ? formatCurrency(t$1.unitPrice) : "-"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(TableCell, {
+						className: cn("text-right font-medium", t$1.type === "Compra" ? "text-red-600" : "text-growth-green"),
+						children: [t$1.type === "Compra" ? "-" : "+", formatCurrency(t$1.amount)]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TableCell, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+						variant: "ghost",
+						size: "icon",
+						className: "h-8 w-8 text-muted-foreground hover:text-destructive",
+						onClick: () => setTransactionToDelete(t$1.id),
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "sr-only",
+							children: "Excluir"
+						})]
+					}) })
+				]
+			}, t$1.id)) })] }) })] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialog, {
+				open: !!transactionToDelete,
+				onOpenChange: (open) => !open && setTransactionToDelete(null),
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogContent, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogHeader, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogTitle, { children: "Confirmar exclusão" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogDescription, { children: "Are you sure you want to delete this transaction? This action cannot be undone." })] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AlertDialogFooter, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogCancel, { children: "Cancelar" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlertDialogAction, {
+					onClick: handleDeleteConfirm,
+					className: "bg-destructive hover:bg-destructive/90",
+					children: "Excluir"
+				})] })] })
+			})
+		]
 	});
 }
 function Alerts() {
@@ -59961,4 +59995,4 @@ var App = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(InvestProvider, { ch
 var App_default = App;
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(App_default, {}));
 
-//# sourceMappingURL=index-DjFou_ch.js.map
+//# sourceMappingURL=index-BP1ugxsq.js.map

@@ -16,7 +16,13 @@ import {
 } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
 import { formatCurrency } from '@/lib/formatters'
-import { Plus, ArrowUpRight, ArrowDownRight, DollarSign } from 'lucide-react'
+import {
+  Plus,
+  ArrowUpRight,
+  ArrowDownRight,
+  DollarSign,
+  Trash2,
+} from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   Dialog,
@@ -26,17 +32,37 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { TransactionForm } from '@/components/TransactionForm'
 import { useState } from 'react'
 
 export default function Transacoes() {
-  const { transactions } = useInvest()
+  const { transactions, deleteTransaction } = useInvest()
   const [isOpen, setIsOpen] = useState(false)
+  const [transactionToDelete, setTransactionToDelete] = useState<string | null>(
+    null,
+  )
 
   // Sort transactions by date desc
   const sortedTransactions = [...transactions].sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
   )
+
+  const handleDeleteConfirm = () => {
+    if (transactionToDelete) {
+      deleteTransaction(transactionToDelete)
+      setTransactionToDelete(null)
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -83,6 +109,7 @@ export default function Transacoes() {
                 <TableHead className="text-right">Qtd</TableHead>
                 <TableHead className="text-right">Preço Unit.</TableHead>
                 <TableHead className="text-right">Valor Total</TableHead>
+                <TableHead className="w-[50px]"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -134,12 +161,47 @@ export default function Transacoes() {
                     {t.type === 'Compra' ? '-' : '+'}
                     {formatCurrency(t.amount)}
                   </TableCell>
+                  <TableCell>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                      onClick={() => setTransactionToDelete(t.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      <span className="sr-only">Excluir</span>
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </CardContent>
       </Card>
+
+      <AlertDialog
+        open={!!transactionToDelete}
+        onOpenChange={(open) => !open && setTransactionToDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this transaction? This action
+              cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteConfirm}
+              className="bg-destructive hover:bg-destructive/90"
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

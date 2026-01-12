@@ -139,6 +139,7 @@ interface InvestContextType extends AppState {
   updateAsset: (id: string, asset: Partial<Asset>) => void
   deleteAsset: (id: string) => void
   addTransaction: (transaction: Omit<Transaction, 'id'>) => void
+  deleteTransaction: (id: string) => void
   updateSettings: (settings: Partial<UserSettings>) => void
   addAlert: (alert: Omit<Alert, 'id'>) => void
   removeAlert: (id: string) => void
@@ -179,6 +180,12 @@ export const InvestProvider = ({ children }: { children: ReactNode }) => {
     setTransactions((prev) => [transaction, ...prev])
   }
 
+  const deleteTransaction = (id: string) => {
+    setTransactions((prev) =>
+      prev.filter((transaction) => transaction.id !== id),
+    )
+  }
+
   const updateSettings = (newSettings: Partial<UserSettings>) => {
     setSettings((prev) => ({ ...prev, ...newSettings }))
   }
@@ -211,6 +218,7 @@ export const InvestProvider = ({ children }: { children: ReactNode }) => {
         updateAsset,
         deleteAsset,
         addTransaction,
+        deleteTransaction,
         updateSettings,
         addAlert,
         removeAlert,
