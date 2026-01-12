@@ -8,12 +8,22 @@ import { AppSidebar } from './AppSidebar'
 import { useInvest } from '@/context/InvestContext'
 import { Button } from '@/components/ui/button'
 import { Plus } from 'lucide-react'
-import { formatCurrency } from '@/lib/formatters'
 import { Separator } from '@/components/ui/separator'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
+import { AssetForm } from '@/components/AssetForm'
+import { useState } from 'react'
 
 export default function Layout() {
   const { assets, settings } = useInvest()
   const location = useLocation()
+  const [isNewAssetOpen, setIsNewAssetOpen] = useState(false)
 
   const totalWealth = assets.reduce(
     (acc, asset) => acc + asset.price * asset.quantity,
@@ -37,6 +47,10 @@ export default function Layout() {
         return 'Relatórios'
       case '/configuracoes':
         return 'Configurações'
+      case '/transacoes':
+        return 'Histórico de Transações'
+      case '/alertas':
+        return 'Central de Alertas'
       default:
         return 'Gestão de Investimentos'
     }
@@ -63,13 +77,26 @@ export default function Layout() {
                 {settings.profile}
               </span>
             </div>
-            <Button
-              size="sm"
-              className="bg-xp-gold text-xp-navy hover:bg-xp-gold/90"
-            >
-              <Plus className="h-4 w-4 mr-1" />
-              <span className="hidden sm:inline">Novo Ativo</span>
-            </Button>
+            <Dialog open={isNewAssetOpen} onOpenChange={setIsNewAssetOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  size="sm"
+                  className="bg-xp-gold text-xp-navy hover:bg-xp-gold/90"
+                >
+                  <Plus className="h-4 w-4 mr-1" />
+                  <span className="hidden sm:inline">Novo Ativo</span>
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Adicionar Novo Ativo</DialogTitle>
+                  <DialogDescription>
+                    Insira os detalhes do ativo para adicionar à sua carteira.
+                  </DialogDescription>
+                </DialogHeader>
+                <AssetForm onClose={() => setIsNewAssetOpen(false)} />
+              </DialogContent>
+            </Dialog>
           </div>
         </header>
         <main className="flex-1 overflow-x-hidden p-4 md:p-6 lg:p-8 max-w-[1400px] w-full mx-auto animate-fade-in">

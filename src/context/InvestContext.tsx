@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react'
-import { AppState, Asset, UserSettings, Transaction } from '@/types'
+import { AppState, Asset, UserSettings, Transaction, Alert } from '@/types'
 
 const initialAssets: Asset[] = [
   {
@@ -81,6 +81,8 @@ const initialTransactions: Transaction[] = [
     assetTicker: 'PETR4',
     date: '2025-12-10',
     amount: 3650.0,
+    quantity: 100,
+    unitPrice: 36.5,
   },
   {
     id: 't3',
@@ -95,6 +97,8 @@ const initialTransactions: Transaction[] = [
     assetTicker: 'VALE3',
     date: '2025-11-05',
     amount: 3410.0,
+    quantity: 50,
+    unitPrice: 68.2,
   },
   {
     id: 't5',
@@ -110,20 +114,45 @@ const initialSettings: UserSettings = {
   profile: 'Moderado',
   goalYears: 6,
   targetMonthlyIncome: 5000,
+  monthlyIncome: 10000,
+  savingsPercentage: 20,
 }
+
+const initialAlerts: Alert[] = [
+  {
+    id: 'a1',
+    assetTicker: 'PETR4',
+    type: 'PRICE_BELOW',
+    targetPrice: 30.0,
+    active: true,
+  },
+  {
+    id: 'a2',
+    assetTicker: 'HGLG11',
+    type: 'DIVIDEND',
+    active: true,
+  },
+]
 
 interface InvestContextType extends AppState {
   addAsset: (asset: Omit<Asset, 'id'>) => void
   updateAsset: (id: string, asset: Partial<Asset>) => void
+  deleteAsset: (id: string) => void
+  addTransaction: (transaction: Omit<Transaction, 'id'>) => void
   updateSettings: (settings: Partial<UserSettings>) => void
+  addAlert: (alert: Omit<Alert, 'id'>) => void
+  removeAlert: (id: string) => void
+  toggleAlert: (id: string) => void
 }
 
 const InvestContext = createContext<InvestContextType | undefined>(undefined)
 
 export const InvestProvider = ({ children }: { children: ReactNode }) => {
   const [assets, setAssets] = useState<Asset[]>(initialAssets)
-  const [transactions] = useState<Transaction[]>(initialTransactions)
+  const [transactions, setTransactions] =
+    useState<Transaction[]>(initialTransactions)
   const [settings, setSettings] = useState<UserSettings>(initialSettings)
+  const [alerts, setAlerts] = useState<Alert[]>(initialAlerts)
 
   const addAsset = (newAsset: Omit<Asset, 'id'>) => {
     const asset = { ...newAsset, id: Math.random().toString(36).substr(2, 9) }
@@ -138,8 +167,37 @@ export const InvestProvider = ({ children }: { children: ReactNode }) => {
     )
   }
 
+  const deleteAsset = (id: string) => {
+    setAssets((prev) => prev.filter((asset) => asset.id !== id))
+  }
+
+  const addTransaction = (newTransaction: Omit<Transaction, 'id'>) => {
+    const transaction = {
+      ...newTransaction,
+      id: Math.random().toString(36).substr(2, 9),
+    }
+    setTransactions((prev) => [transaction, ...prev])
+  }
+
   const updateSettings = (newSettings: Partial<UserSettings>) => {
     setSettings((prev) => ({ ...prev, ...newSettings }))
+  }
+
+  const addAlert = (newAlert: Omit<Alert, 'id'>) => {
+    const alert = { ...newAlert, id: Math.random().toString(36).substr(2, 9) }
+    setAlerts((prev) => [...prev, alert])
+  }
+
+  const removeAlert = (id: string) => {
+    setAlerts((prev) => prev.filter((alert) => alert.id !== id))
+  }
+
+  const toggleAlert = (id: string) => {
+    setAlerts((prev) =>
+      prev.map((alert) =>
+        alert.id === id ? { ...alert, active: !alert.active } : alert,
+      ),
+    )
   }
 
   return (
@@ -148,9 +206,15 @@ export const InvestProvider = ({ children }: { children: ReactNode }) => {
         assets,
         transactions,
         settings,
+        alerts,
         addAsset,
         updateAsset,
+        deleteAsset,
+        addTransaction,
         updateSettings,
+        addAlert,
+        removeAlert,
+        toggleAlert,
       }}
     >
       {children}

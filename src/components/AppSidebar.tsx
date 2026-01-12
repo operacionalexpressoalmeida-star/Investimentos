@@ -18,6 +18,8 @@ import {
   FileText,
   Settings,
   LogOut,
+  History,
+  Bell,
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { cn } from '@/lib/utils'
@@ -45,6 +47,11 @@ export function AppSidebar() {
       icon: TrendingUp,
     },
     {
+      title: 'Transações',
+      url: '/transacoes',
+      icon: History,
+    },
+    {
       title: 'Consolidado',
       url: '/consolidado',
       icon: Layers,
@@ -58,6 +65,11 @@ export function AppSidebar() {
       title: 'Relatórios',
       url: '/relatorios',
       icon: FileText,
+    },
+    {
+      title: 'Alertas',
+      url: '/alertas',
+      icon: Bell,
     },
     {
       title: 'Configurações',

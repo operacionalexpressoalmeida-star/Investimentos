@@ -18,6 +18,16 @@ export interface Transaction {
   assetTicker: string
   date: string
   amount: number
+  quantity?: number
+  unitPrice?: number
+}
+
+export interface Alert {
+  id: string
+  assetTicker: string
+  type: 'PRICE_ABOVE' | 'PRICE_BELOW' | 'DIVIDEND'
+  targetPrice?: number
+  active: boolean
 }
 
 export interface UserSettings {
@@ -25,10 +35,13 @@ export interface UserSettings {
   profile: 'Conservador' | 'Moderado' | 'Agressivo'
   goalYears: number
   targetMonthlyIncome: number
+  monthlyIncome?: number
+  savingsPercentage?: number
 }
 
 export interface AppState {
   assets: Asset[]
   transactions: Transaction[]
+  alerts: Alert[]
   settings: UserSettings
 }

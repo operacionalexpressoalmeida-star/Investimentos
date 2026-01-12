@@ -10,7 +10,15 @@ import {
 } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import { formatCurrency, formatPercentage } from '@/lib/formatters'
-import { Building, TrendingDown, TrendingUp, Minus } from 'lucide-react'
+import {
+  Building,
+  TrendingDown,
+  TrendingUp,
+  Minus,
+  MoreHorizontal,
+  Pencil,
+  Trash2,
+} from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -20,12 +28,42 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useState } from 'react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { AssetForm } from '@/components/AssetForm'
+import { Asset } from '@/types'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 
 export default function FundosImobiliarios() {
-  const { assets } = useInvest()
+  const { assets, deleteAsset } = useInvest()
   const fiis = assets.filter((a) => a.type === 'FII')
   const [filter, setFilter] = useState('')
   const [sectorFilter, setSectorFilter] = useState('all')
+  const [editingAsset, setEditingAsset] = useState<Asset | null>(null)
+  const [deletingAsset, setDeletingAsset] = useState<string | null>(null)
 
   const filteredFiis = fiis.filter(
     (fii) =>
@@ -107,11 +145,12 @@ export default function FundosImobiliarios() {
                 <TableHead className="text-right">Valor Total</TableHead>
                 <TableHead className="text-right">Renda Mensal</TableHead>
                 <TableHead className="text-center">Status</TableHead>
+                <TableHead className="text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredFiis.map((fii) => (
-                <TableRow key={fii.id} className="group cursor-pointer">
+                <TableRow key={fii.id} className="group">
                   <TableCell className="font-bold text-xp-navy">
                     {fii.ticker}
                   </TableCell>
@@ -153,12 +192,82 @@ export default function FundosImobiliarios() {
                       {fii.status}
                     </Badge>
                   </TableCell>
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                          <span className="sr-only">Open menu</span>
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Ações</DropdownMenuLabel>
+                        <DropdownMenuItem onClick={() => setEditingAsset(fii)}>
+                          <Pencil className="mr-2 h-4 w-4" /> Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          onClick={() => setDeletingAsset(fii.id)}
+                          className="text-red-600"
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" /> Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </CardContent>
       </Card>
+
+      <Dialog
+        open={!!editingAsset}
+        onOpenChange={(open) => !open && setEditingAsset(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Editar Ativo</DialogTitle>
+            <DialogDescription>
+              Atualize as informações do seu ativo.
+            </DialogDescription>
+          </DialogHeader>
+          {editingAsset && (
+            <AssetForm
+              asset={editingAsset}
+              onClose={() => setEditingAsset(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog
+        open={!!deletingAsset}
+        onOpenChange={(open) => !open && setDeletingAsset(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta ação não pode ser desfeita. Isso excluirá permanentemente o
+              ativo da sua carteira.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (deletingAsset) deleteAsset(deletingAsset)
+                setDeletingAsset(null)
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
